@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>美南新闻 · 每日资讯 — Powered by Xavvi AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#f5c842;--dark:#07070f;--dark2:#0f0f1a;--dark3:#161624;
+  --muted:#7777aa;--pink:#f72585;--blue:#4f8ef7;--green:#2dd4bf;
+}
+body{background:var(--dark);color:#fff;font-family:'PingFang SC','Helvetica Neue',Arial,sans-serif;min-height:100vh;}
+
+/* TOP BAR */
+.topbar{background:var(--dark2);border-bottom:1px solid rgba(245,200,66,0.15);padding:12px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);}
+.topbar-brand{display:flex;align-items:center;gap:14px;}
+.topbar-brand .logo{height:28px;opacity:.9;}
+.topbar-brand h1{font-size:17px;font-weight:900;color:#fff;}
+.topbar-brand span{font-size:11px;color:var(--muted);font-weight:400;}
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.fetch-btn{background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.3);color:var(--gold);font-size:12px;font-weight:700;padding:7px 16px;border-radius:20px;cursor:pointer;transition:.2s;}
+.fetch-btn:hover{background:rgba(245,200,66,0.2);}
+.fetch-btn:disabled{opacity:.4;cursor:not-allowed;}
+#lastUpdate{font-size:11px;color:var(--muted);}
+
+/* STATS BAR */
+.statsbar{background:rgba(245,200,66,0.04);border-bottom:1px solid rgba(245,200,66,0.08);padding:10px 32px;display:flex;gap:32px;align-items:center;overflow-x:auto;}
+.stat-item{display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.stat-num{font-size:15px;font-weight:900;color:var(--gold);}
+.stat-label{font-size:11px;color:var(--muted);}
+
+/* MAIN LAYOUT */
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 90px);}
+
+/* SIDEBAR */
+.sidebar{background:var(--dark2);border-right:1px solid rgba(255,255,255,0.05);padding:20px 0;}
+.sidebar-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--muted);padding:0 20px;margin-bottom:12px;text-transform:uppercase;}
+.cat-item{padding:10px 20px;cursor:pointer;font-size:13px;font-weight:600;color:rgba(255,255,255,0.5);transition:.15s;display:flex;align-items:center;justify-content:space-between;border-left:2px solid transparent;}
+.cat-item:hover{color:#fff;background:rgba(255,255,255,0.03);}
+.cat-item.active{color:var(--gold);border-left-color:var(--gold);background:rgba(245,200,66,0.05);}
+.cat-count{font-size:11px;background:rgba(255,255,255,0.08);padding:2px 7px;border-radius:10px;}
+
+/* CONTENT */
+.content{padding:24px 28px;}
+.search-bar{display:flex;gap:12px;margin-bottom:24px;}
+.search-bar input{flex:1;background:var(--dark3);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 16px;color:#fff;font-size:14px;outline:none;}
+.search-bar input:focus{border-color:rgba(245,200,66,0.3);}
+.search-bar input::placeholder{color:var(--muted);}
+
+/* ARTICLES GRID */
+.articles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+.article-card{background:var(--dark3);border:1px solid rgba(255,255,255,0.06);border-radius:14px;overflow:hidden;transition:.2s;cursor:pointer;}
+.article-card:hover{border-color:rgba(245,200,66,0.2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3);}
+.card-img{width:100%;height:160px;object-fit:cover;background:var(--dark2);}
+.card-img-placeholder{width:100%;height:160px;background:linear-gradient(135deg,var(--dark2),var(--dark3));display:flex;align-items:center;justify-content:center;font-size:32px;color:rgba(255,255,255,0.1);}
+.card-body{padding:16px;}
+.card-cat{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;margin-bottom:8px;}
+.card-title{font-size:14px;font-weight:700;line-height:1.5;margin-bottom:8px;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-excerpt{font-size:12px;color:var(--muted);line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.card-meta{margin-top:12px;display:flex;align-items:center;justify-content:space-between;}
+.card-date{font-size:11px;color:rgba(255,255,255,0.25);}
+.card-link{font-size:11px;color:var(--blue);font-weight:600;}
+
+/* PAGINATION */
+.pagination{display:flex;gap:8px;justify-content:center;margin-top:28px;padding-bottom:32px;}
+.page-btn{background:var(--dark3);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.5);font-size:13px;padding:7px 14px;border-radius:8px;cursor:pointer;}
+.page-btn:hover,.page-btn.active{background:rgba(245,200,66,0.1);border-color:rgba(245,200,66,0.3);color:var(--gold);}
+.page-btn:disabled{opacity:.3;cursor:not-allowed;}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty .icon{font-size:48px;margin-bottom:16px;}
+.empty p{font-size:14px;}
+
+/* LOADING */
+.loading{text-align:center;padding:60px;color:var(--muted);font-size:14px;}
+
+/* MOBILE */
+@media(max-width:768px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{display:flex;overflow-x:auto;padding:10px 16px;gap:8px;border-right:none;border-bottom:1px solid rgba(255,255,255,0.05);}
+  .sidebar-title{display:none;}
+  .cat-item{padding:8px 14px;border-radius:20px;border-left:none;white-space:nowrap;background:var(--dark3);}
+  .cat-item.active{background:rgba(245,200,66,0.1);}
+  .content{padding:16px;}
+  .articles-grid{grid-template-columns:1fr;}
+  .topbar{padding:10px 16px;}
+  .statsbar{padding:8px 16px;gap:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <img class="logo" src="https://roadshow.xavvi.com/logo.png" alt="Xavvi"/>
+    <div>
+      <h1>美南新闻 · 每日资讯</h1>
+      <span>AI 自动抓取 · 每日 08:00 更新</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span id="lastUpdate">—</span>
+    <button class="fetch-btn" id="fetchBtn" onclick="fetchNow()">🔄 立即更新</button>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="statsbar" id="statsbar">
+  <div class="stat-item"><span class="stat-num" id="stat-total">—</span><span class="stat-label">总文章数</span></div>
+  <div class="stat-item"><span class="stat-num" id="stat-today">—</span><span class="stat-label">今日新增</span></div>
+  <div class="stat-item"><span class="stat-num" id="stat-latest">—</span><span class="stat-label">最新日期</span></div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-title">分类</div>
+    <div class="cat-item active" data-cat="all" onclick="setCategory('all',this)">
+      <span>📰 全部</span><span class="cat-count" id="cnt-all">0</span>
+    </div>
+    <div class="cat-item" data-cat="今日要闻" onclick="setCategory('今日要闻',this)">
+      <span>🔥 今日要闻</span><span class="cat-count" id="cnt-0">0</span>
+    </div>
+    <div class="cat-item" data-cat="国际新闻" onclick="setCategory('国际新闻',this)">
+      <span>🌐 国际新闻</span><span class="cat-count" id="cnt-1">0</span>
+    </div>
+    <div class="cat-item" data-cat="地方新闻" onclick="setCategory('地方新闻',this)">
+      <span>📍 地方新闻</span><span class="cat-count" id="cnt-2">0</span>
+    </div>
+    <div class="cat-item" data-cat="侨社新闻" onclick="setCategory('侨社新闻',this)">
+      <span>🏮 侨社新闻</span><span class="cat-count" id="cnt-3">0</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍 搜索新闻标题..." oninput="debounceSearch()"/>
+    </div>
+    <div id="articlesGrid" class="articles-grid">
+      <div class="loading">📡 正在加载新闻...</div>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<script>
+let currentCat = 'all';
+let currentPage = 1;
+let currentQuery = '';
+let searchTimer;
+
+function debounceSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    currentQuery = document.getElementById('searchInput').value;
+    currentPage = 1;
+    loadArticles();
+  }, 400);
+}
+
+function setCategory(cat, el) {
+  currentCat = cat;
+  currentPage = 1;
+  document.querySelectorAll('.cat-item').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  loadArticles();
+}
+
+function loadArticles() {
+  const grid = document.getElementById('articlesGrid');
+  grid.innerHTML = '<div class="loading">📡 加载中...</div>';
+  
+  const params = new URLSearchParams({
+    page: currentPage, limit: 18,
+    ...(currentCat !== 'all' && { cat: currentCat }),
+    ...(currentQuery && { q: currentQuery })
+  });
+  
+  fetch('/api/articles?' + params)
+    .then(r => r.json())
+    .then(data => {
+      if (!data.articles.length) {
+        grid.innerHTML = '<div class="empty"><div class="icon">🗞️</div><p>暂无相关新闻</p></div>';
+        document.getElementById('pagination').innerHTML = '';
+        return;
+      }
+      
+      grid.innerHTML = data.articles.map(a => {
+        const imgHtml = a.image && a.image.startsWith('http')
+          ? `<img class="card-img" src="${a.image}" onerror="this.style.display='none';this.nextSibling.style.display='flex';" loading="lazy"/><div class="card-img-placeholder" style="display:none">📰</div>`
+          : `<div class="card-img-placeholder">📰</div>`;
+        return `
+        <div class="article-card" onclick="window.open('${a.url}','_blank')">
+          ${imgHtml}
+          <div class="card-body">
+            <div class="card-cat">${a.category}</div>
+            <div class="card-title">${a.title}</div>
+            ${a.excerpt ? `<div class="card-excerpt">${a.excerpt}</div>` : ''}
+            <div class="card-meta">
+              <span class="card-date">${a.pub_date || a.fetched_at?.substring(0,10) || ''}</span>
+              <span class="card-link">阅读全文 →</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      
+      // Pagination
+      const totalPages = Math.ceil(data.total / data.limit);
+      let pages = '';
+      if (totalPages > 1) {
+        pages += `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage<=1?'disabled':''}>‹ 上一页</button>`;
+        for (let p = Math.max(1,currentPage-2); p <= Math.min(totalPages,currentPage+2); p++) {
+          pages += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+        }
+        pages += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage>=totalPages?'disabled':''}>下一页 ›</button>`;
+      }
+      document.getElementById('pagination').innerHTML = pages;
+    })
+    .catch(() => {
+      grid.innerHTML = '<div class="empty"><div class="icon">⚠️</div><p>加载失败，请稍后重试</p></div>';
+    });
+}
+
+function goPage(p) {
+  currentPage = p;
+  loadArticles();
+  window.scrollTo(0, 0);
+}
+
+function loadStats() {
+  fetch('/api/stats').then(r => r.json()).then(d => {
+    document.getElementById('stat-total').textContent = d.total;
+    document.getElementById('stat-latest').textContent = d.latestDate || '—';
+    document.getElementById('cnt-all').textContent = d.total;
+    
+    const catMap = {'今日要闻':'cnt-0','国际新闻':'cnt-1','地方新闻':'cnt-2','侨社新闻':'cnt-3'};
+    d.byCat.forEach(c => {
+      if (catMap[c.category]) document.getElementById(catMap[c.category]).textContent = c.n;
+    });
+    
+    // Today new
+    const last = d.lastFetch[0];
+    document.getElementById('stat-today').textContent = last?.new_count ?? 0;
+    if (last?.ran_at) {
+      document.getElementById('lastUpdate').textContent = '最后更新：' + last.ran_at.substring(0,16);
+    }
+  });
+}
+
+function fetchNow() {
+  const btn = document.getElementById('fetchBtn');
+  btn.disabled = true; btn.textContent = '⏳ 抓取中...';
+  fetch('/api/fetch-now', { method: 'POST' })
+    .then(r => r.json())
+    .then(d => {
+      btn.disabled = false; btn.textContent = '🔄 立即更新';
+      if (d.ok) {
+        alert(`✅ 更新完成！新增 ${d.new} 篇文章`);
+        loadStats();
+        loadArticles();
+      }
+    })
+    .catch(() => { btn.disabled = false; btn.textContent = '🔄 立即更新'; });
+}
+
+// Init
+loadStats();
+loadArticles();
+setInterval(loadStats, 60000);
+</script>
+</body>
+</html>
